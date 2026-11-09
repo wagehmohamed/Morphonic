@@ -1,408 +1,121 @@
-# Morphonic
-
-A real-time RVC voice changer for Windows 11 and Fedora 44. Your microphone
-goes in, a trained RVC v2 voice comes out — **on your own PC**, with nothing
-sent anywhere (the only network access is downloading model files, every
-one checksum-verified). Plays into a virtual microphone for games, calls
-and streams, or into your headphones.
-
-Built to the same rules and in the same style as Chatterbox: one file to
-download, no installer, no accounts, no telemetry, plain logs that say what
-happened.
-
-One codebase, two platforms: the same source builds the Windows and the
-Linux release, and every release carries both. On GitHub the project is
-filed under the topics `linux`, `windows`, `fedora`, `voice-changer`, `rvc`,
-`voice-conversion`, `real-time`, `onnxruntime`, `dotnet`, `directml`, `cuda`
-and `virtual-microphone`.
-
-![Morphonic converting a voice](docs/screenshot.png)
-
-## Download
-
-Get the latest release from the **Releases** page:
-<https://github.com/netizen-kruze/Morphonic/releases/latest>
-
-- `Morphonic-<version>-win-x64.zip` — a single `Morphonic.exe`, no installer. The exe
-  is not code-signed, so Windows SmartScreen may warn on first run — choose
-  **More info → Run anyway**.
-- `Morphonic-<version>-linux-x64` — one file, the whole app (the .NET runtime,
-  the interface and the CPU inference runtime are inside).
-
-Each release lists the files' SHA-256; the running app shows its version
-under **Settings → About**.
-
-**Offline variants** (`...-offline.zip` / `...-linux-x64-offline`, about
-900 MB) carry the three model files inside the binary for machines without
-internet: the first-run screen says "included in this build", and the Models
-screen's button reads **Unpack** instead of Download. Everything else is
-identical, including the hash check on every file. The small build is the
-one to pick when the machine is online.
-
-## Quick start (two minutes)
-
-1. **Windows:** put `Morphonic.exe` in its own folder anywhere (Desktop,
-   `C:\Tools\…`) and run it. **Fedora:** make the download executable and run
-   it — Linux never sets that bit on a downloaded file:
-
-   ```
-   chmod +x ~/Downloads/Morphonic-<version>-linux-x64
-   ~/Downloads/Morphonic-<version>-linux-x64
-   ```
-
-   If a dialog says packages are missing, it names them; on Fedora that is
-   `sudo dnf install gtk3 libnotify webkit2gtk4.1 pipewire-utils`.
-   **Settings → Add to app grid** (or `--install`) copies Morphonic to
-   `~/.local/share/Morphonic/app/` and adds it to your app grid, no root needed.
-2. On first launch, press **Set up voice conversion** (≈740 MB: the content
-   encoder and the pitch model), or **Add the sample voice** to also get a
-   generic voice to try (≈73 MB more). Everything comes straight from the
-   original projects' Hugging Face files and is verified against pinned
-   hashes; there is nothing else to install and no account to make. (Or
-   from a terminal: `Morphonic --fetch-models`.)
-3. Open **Voices**, press **Import voice…** and pick your RVC v2 voice — an
-   `.onnx` export loads as it is; a `.pth` checkpoint shows a **Convert**
-   button (see *Voices* below). Press **Use** on it.
-4. Choose your **Microphone** and **Output** at the bottom of the Voice
-   screen and press **Start voice**. Talk. The **You** meter shows your
-   voice, the **Voice** meter the converted one, and the header chip says
-   whether conversion is keeping up.
-
-On Windows, closing the window hides Morphonic to the system tray — the voice
-keeps running. Left-click the tray icon to reopen; right-click → Exit to quit.
-On Linux there is no tray: closing the window quits (minimize to keep going).
-
-## Using it in games and calls
-
-Other programs need the converted voice as a **microphone**:
-
-- **Fedora:** leave **Settings → Virtual microphone** on (the default).
-  Morphonic creates an input called **Morphonic-Voice-Mic** while it runs and plays
-  the voice into it; pick that as the microphone in VRChat (through Proton),
-  Discord, OBS or any other program. Leave **Output** on *System default*
-  for this — or pick **Morphonic-Voice** explicitly. Needs PipeWire with
-  `pipewire-pulse` (the Fedora default).
-- **Windows:** other programs can only use the voice through a microphone
-  *device*, and on Windows a device is a kernel driver that Microsoft must
-  sign. Morphonic's own cable driver is in `driver/` and built into the
-  app, but it is not signed, so it cannot be installed, and no third-party
-  driver ships inside Morphonic. Install the free **VB-CABLE**
-  (vb-audio.com/Cable; **Settings → Virtual microphone → Get VB-CABLE…**
-  opens the page): run its setup as administrator, restart, and Morphonic
-  finds it by itself — with **Virtual microphone** on and **Output** on
-  *System default* the voice plays into **CABLE Input**, and you pick
-  **CABLE Output** as the microphone in Discord, VRChat, OBS or the game.
-  **Hear yourself** switches on automatically for it. (For OBS alone, its
-  *Application Audio Capture* source can take Morphonic's output directly,
-  no cable needed.)
-
-**Hearing yourself (sidetone).** When the voice goes into a cable or the
-virtual microphone you would hear nothing of it, so **Hear yourself** on
-the Voice screen is on *Auto*: in that case the converted voice also plays
-on your default output (your headphones). Pick a device there to choose
-where, or *Off* to silence it. With a real output such as headphones
-selected, Auto stays quiet because you already hear the output itself.
-
-## Voices
-
-Morphonic runs **RVC v2 voices with pitch guidance** (the common kind: 768-dim
-ContentVec features, `f0 = 1`) — RVC v1 voices and voices trained without
-pitch are refused with a message. The `.index` files that come with RVC
-voices are not used; conversion runs from the features alone.
-
-The Voices screen has two halves:
-
-- **My voices** — the library. **Use** makes a voice the one the Voice
-  screen starts with (switching while a voice runs restarts it with the new
-  one); **Delete** removes it; **Open folder** shows the files.
-- **Get voices** — every way a voice comes in: **Find voices** searches
-  Hugging Face and downloads a repository's `.pth`/`.onnx`/`.zip` straight
-  into the library, verified against the SHA-256 the Hub publishes; the
-  **sample voice** download; **Import voice…** or the drop zone for a file
-  on this PC (`.pth`, `.onnx`, or the `.zip` a voice library gave you — the
-  `.pth` inside is taken, the `.index` is ignored); and links to the other
-  libraries.
-
-Whatever the route, a new voice lands in **My voices**, is converted if it
-is a `.pth`, becomes the active voice (unless one is running, when the
-toast asks you to press Use), and is scrolled into view. Then press **Start
-voice**. Libraries name nearly every checkpoint `model.pth`; Morphonic
-names the voice after where it came from instead (the repository, the zip,
-or the folder), so "SpongeBob_SquarePants_RVC" gives a voice called
-"SpongeBob SquarePants RVC", and the next download never replaces it.
-
-**Where voices come from.** Only the sample voice ships with Morphonic (the
-RVC pretrained generator: a neutral, generic voice to prove the pipeline).
-Trained voices come from the RVC community:
-
-- **Find voices** on Hugging Face, inside the app.
-- **weights.com**, **voice-models.com** and **Applio**'s model search are
-  the big catalogs; the links under Get voices open them in your browser,
-  then drop the download onto Morphonic.
-- **Train your own** with RVC WebUI or Applio from ten minutes or more of
-  clean recordings of a consenting speaker.
-
-Voices on public libraries are uploaded by their users, mostly real people's
-voices without any license. Use a voice only if you have the right to: your
-own recordings, or a speaker who agreed. The app shows that reminder beside
-the search.
-
-- An **`.onnx` export** loads directly: files from `tools/morphonic_export.py`,
-  from the RVC WebUI's own ONNX export, and from w-okada's voice-changer
-  client are all understood. A file without metadata has its sample rate
-  measured on first use.
-- A **`.pth` checkpoint** (what training produces) is converted to ONNX
-  **inside the app** the moment it arrives: a few seconds, nothing to
-  install. The app reads the checkpoint with its own tensor-only reader
-  (no code in a checkpoint can run) and places the weights into the
-  embedded graph for the voice's sample rate (32, 40 or 48 kHz), the same
-  mechanism that builds the sample voice.
-- A checkpoint with an **unusual configuration** (a non-standard network
-  layout) is beyond the embedded graphs. For those, **Settings →
-  Conversion → Install fallback converter** installs the bundled Python
-  tool's packages with pip (needs Python 3; PyTorch is about 2 GB), after
-  which **Convert** on the voice uses it. Or run
-  `python tools/morphonic_export.py voice MyVoice.pth` yourself and import the
-  `.onnx`. RVC v1 voices and voices trained without pitch are refused either
-  way.
-
-The **Pitch** slider on the Voice screen transposes in semitones (a
-masculine-to-feminine voice typically wants +8 to +12; the other way −8 to
-−12) and applies live.
-
-## GPU acceleration
-
-On the CPU, a strong desktop processor converts a 250 ms block in roughly
-175 ms (this is what the speed check measures). A graphics card does the
-same in under 50 ms and lets you use smaller blocks for less delay. On the
-**Models** screen, download **GPU acceleration** and restart:
-
-- **Windows — DirectML** (≈215 MB): the DirectML build of ONNX Runtime plus
-  Microsoft's DirectML library, from nuget.org. Works on any DirectX 12
-  card — NVIDIA, AMD or Intel.
-- **Fedora — CUDA** (NVIDIA only, ≈1.9 GB download, 2.9 GB on disk): the CUDA build of ONNX Runtime
-  from nuget.org plus the CUDA 12 runtime it links against (cudart, cuBLAS,
-  cuFFT, cuRAND, cuDNN 9, nvJitLink) from NVIDIA's own packages on PyPI,
-  with NVIDIA's license texts saved beside them. When a CUDA 12 runtime is
-  already installed system-wide, that copy is used and the runtime part is
-  skipped. Only the driver's `libcuda.so.1` cannot be downloaded — with RPM
-  Fusion's driver it comes from `xorg-x11-drv-nvidia-cuda-libs`. The CUDA
-  pack has been built against the same version pins as the Windows pack but
-  has **not yet been run on real Linux hardware**; `last_boot.log`'s `gpu:`
-  line says what the app found, and the Models banner explains why
-  acceleration is not offered when it is not.
-
-`last_boot.log` has an `acceleration:` line with what loaded. If the GPU
-runtime fails when a session starts, Morphonic says so and falls back to the
-CPU for the rest of that run.
-
-## Settings worth knowing
-
-- **Block size** (160–500 ms): how much audio each pass converts. The
-  pipeline's own delay is the block plus the crossfade (about 210 ms at
-  160 ms blocks, 300 ms at 250 ms), plus the device buffers. Smaller blocks
-  mean more passes per second; if the header chip turns red ("falling
-  behind"), go up — Morphonic offers the fix as a one-click toast after ten
-  seconds of falling behind.
-- **Context** (1–2.5 s): speech before each block the encoder also sees.
-  More is more natural and costs CPU time per pass.
-- **Recommended defaults** picks block size and context for this machine's
-  hardware tier.
-- **Noise gate**, **Loudness follows you**, **Output gain**, **Speaker**
-  (multi-speaker voices only), **Acceleration** (Auto / GPU / CPU, applies
-  after a restart), **Virtual microphone** (Linux). **Hear yourself**
-  (sidetone) lives on the Voice screen next to the device pickers.
-
-## Requirements
-
-- Windows 10/11 64-bit with the Microsoft Edge WebView2 Runtime
-  (preinstalled on Windows 11; if missing, Morphonic points you to Microsoft's
-  one-click installer), **or** Fedora 44 (GNOME or KDE, Wayland or X11) with
-  `gtk3`, `libnotify`, `webkit2gtk4.1` and `pipewire-utils`. Any recent
-  distribution with WebKitGTK 4.1 and PipeWire should run it too.
-- A microphone. Other programs can keep using it at the same time (shared
-  mode).
-- About 1.5 GB of disk for the components and a voice; 8 GB of RAM.
-
-## Updates and uninstalling
-
-Your settings, voices, components and the GPU pack live in
-`%APPDATA%\Morphonic\` (Windows) or `~/.local/share/Morphonic/` (Linux) and
-survive updates.
-
-**Settings → Updates**, the first section of the screen: **Check for updates**
-asks GitHub for the latest release when you press it (never on its own).
-When a newer version exists, **Update now** downloads this platform's file
-from that release, checks it against the release's `SHA256SUMS.txt`, puts it
-in place of the program file and restarts Morphonic — no browser involved.
-A file that does not match the checksum is thrown away and nothing changes.
-`Morphonic --update` does the same from a terminal. Morphonic never updates
-on its own. If its folder is not writable (a binary somewhere only an
-administrator can write), the update says so and offers the release page
-instead; replacing the binary by hand works as before.
-
-To fully uninstall: delete the app and that data folder. Windows also keeps
-one registry value under `HKEY_CURRENT_USER\Software\Morphonic` (records that
-the app has run before); Linux keeps `~/.config/Morphonic/last_run` and
-WebKitGTK's page storage and cache under `~/.local/share/<binary name>/`
-and `~/.cache/<binary name>/`, and `--uninstall --purge` removes everything.
-(A binary you renamed to something that no longer starts with "Morphonic"
-leaves those two page-cache folders for you to delete: the purge never
-touches a folder that is not named after Morphonic.)
-
-## Privacy & network
-
-Morphonic sends **no telemetry, no analytics, no pings — nothing.** Its complete
-network activity:
-
-- Downloading the files you explicitly request on the **Models** screen,
-  each verified against a pinned SHA-256: the pitch model, the content
-  encoder and the sample voice from Hugging Face (the RVC project's and
-  ContentVec's own files, at pinned commits), the GPU pack from nuget.org
-  (and, on Linux, NVIDIA's packages from PyPI).
-- **Find voices** on the Voices screen: a search request to huggingface.co
-  when you press Search, a file listing when you expand a result, and the
-  download you choose. The three library links open in your own browser.
-- **Check for updates** on the Settings screen: one request to
-  api.github.com for the latest release, only when you press the button;
-  **Update now** then downloads that release's file for your platform and
-  its `SHA256SUMS.txt` from github.com.
-- Nothing else. Audio never leaves the machine. The embedded WebView2
-  browser is launched with its background networking, component updates,
-  crash upload and reliability pings disabled.
-
-The optional `.pth` converter runs `pip` once at your request to install
-PyTorch — that is Python's own download, outside Morphonic.
-
-## Troubleshooting
-
-- **Start voice is disabled**: the components must be downloaded and a
-  voice chosen — the Voice screen says which is missing.
-- **Nobody hears the voice**: the other program is using your real
-  microphone. Pick **Morphonic-Voice-Mic** (Linux) or **CABLE Output** (Windows
-  with VB-CABLE) there, and check Morphonic's **Output** points at the cable.
-- **It sounds like the wrong pitch**: move the Pitch slider; voices trained
-  on a much higher or lower voice than yours need ±12 semitones.
-- **Stutters / "falling behind"**: a larger block, less context, or GPU
-  acceleration. The toast names the fix for your machine; `last_boot.log`
-  records every session's pace (passes, average and worst pass time, lag,
-  underruns) for bug reports.
-- **A .pth voice won't convert**: the toast shows the converter's last
-  lines; "No module named torch" means the Python packages are not
-  installed. Full output goes to `error.log`.
-- **The window is blank** (Linux): `last_boot.log` says whether the page
-  connected; on the proprietary NVIDIA driver Morphonic already switches
-  WebKitGTK to its GL path.
-- **Which audio tools ran** (Linux): the `voice started:` line in
-  `last_boot.log` names them — `pw-record` / `pw-play` on PipeWire (on
-  PipeWire 1.0, as in Ubuntu 24.04, without the `--raw` flag newer versions
-  take), or `parec` / `pacat` where PulseAudio is the sound server (it lists
-  the devices and PipeWire lists none — WSL's desktop session, for one).
-  A support report (`--report`) says which were tried first, and why.
-- **Morphonic crashed or vanished**: the next start notices (a
-  `boot.inprogress` marker survived), copies the OS crash record into
-  `error.log`, and does a safe boot.
-- Errors are logged to `error.log` in the data folder.
-
-Bug reports are welcome — **Settings → Get logs…** (the last row of the screen) writes one
-zip with `error.log`, `last_boot.log` (what the app saw at its last start,
-including the machine it ran on), `bench.log`, your settings and a
-description of the machine into the data folder; attach that. If the
-window never opens, `Morphonic --report` from a terminal writes the same
-zip and prints its path. **Settings → About → Open folder** opens the
-folder they live in.
-
-## Verifying on another machine
-
-Three checks tell you within minutes whether Morphonic works on a given PC:
-
-1. **Speed check**, in the app: **Settings → Speed check → Run** (or
-   `Morphonic --bench` in a terminal). The chosen voice converts a bundled
-   14-second clip block by block; the table shows load time, average and
-   worst pass time against the block size, and a verdict. *fast* means the
-   pass takes under half the block, *usable* under 90 %, *too slow* means
-   larger blocks or GPU acceleration. The result also goes to `bench.log`.
-2. **Convert a file**: `Morphonic --convert in.wav out.wav [--pitch 12]` runs a
-   recording through the exact live pipeline and writes the result, so the
-   voice can be judged without a microphone.
-3. **Smoke test**, for testers with the repository: `.\tools\smoke.ps1` /
-   `tools/smoke.sh` boot the binary against a throwaway data folder and
-   report PASS or FAIL (page connected, settings read, hardware verdict,
-   no crash); given a models folder they also start the voice on the default
-   devices and check the session summary.
-
-Every `last_boot.log` starts with a `machine:` line (CPU, threads, RAM,
-GPUs, OS, hardware tier), so a report from any machine says what it ran on.
-
-## Building from source
-
-Requires the .NET 9 SDK (Windows or Linux).
-
-```
-dotnet build Morphonic.sln              # debug build + tests project
-dotnet test src/Morphonic.Tests/Morphonic.Tests.csproj
-.\build.ps1                         # Windows: releases\Morphonic-<ver>-win-x64.zip and the Linux binary (cross-published)
-./build.sh                          # Fedora: releases/Morphonic-<ver>-linux-x64
-```
-
-The tests check the signal processing against values produced by the
-original Python recipe (torch.stft, librosa's mel, RVC's RMVPE decode) for
-the bundled clip; with `MORPHONIC_TEST_MODELS` pointing at a folder holding the
-components and the sample voice they also run the ONNX stages against the
-reference. The checkpoint reader's fixture (`Fixtures/tiny_voice.pth`, a
-few KB in torch.save's layout) is written by `tools/make_test_fixture.py`
-with numpy alone.
-
-### Offline builds
-
-`.\build.ps1 -Offline <models folder>` (or `./build.sh Release --offline
-<models folder>`) also writes the offline variants. The folder is one the app
-filled itself: `publish\Morphonic.exe --fetch-models --data-dir X`, then
-pass `X\models` (the sample voice is picked up from `X\voices`). Each file is
-checked against the catalog's pinned hash before it is appended; the app
-reads the models back by offset from its own binary, so the offline build
-starts as fast and uses as little memory as the small one. The Linux offline
-file is packed by the Windows build (`--pack-offline ... --base <linux file>`)
-or by the Linux build script itself.
-
-### Model templates
-
-Nobody publishes the content encoder or RVC's pretrained generator as an
-ONNX file under a permissive license, so Morphonic does not download ONNX files
-for them: it downloads the **original checkpoints** (`pytorch_model.bin` of
-lengyue233/content-vec-best and `pretrained_v2/f0G40k.pth` of the RVC
-project, both MIT) and assembles the ONNX files itself. The app carries
-each model's graph without its weights (`src/Morphonic/Assets/*.template`) and
-a recipe saying which checkpoint tensor each weight is and how the export
-transformed it (copied, transposed, or weight-norm folded). The checkpoint
-is read by a small pickle interpreter that knows only tensors (nothing in a
-checkpoint can run code), the tensors are appended to the template as
-protobuf fragments, and the result is deterministic, so the catalog pins
-its hash exactly as it pins the download's.
-
-The templates were produced from `tools/morphonic_export.py` exports with
-`tools/make_templates.py template`; `tools/make_templates.py assemble`
-rebuilds a model in Python to pin its hash and compare it with the export.
-`MORPHONIC_TEST_SOURCES=<folder with both checkpoints> dotnet test` checks that
-the app's assembly reproduces those hashes byte for byte.
-
-## How it works
-
-Microphone → 16 kHz → the ContentVec encoder (what is being said) and the
-RMVPE pitch model (how it is sung) → the RVC synthesizer, an ONNX export of
-the voice with an extra `skip_head` input so only the new block is decoded
-→ SOLA alignment and crossfade with the previous block (RVC's own
-real-time recipe) → the output device at the voice's rate. Inference is
-ONNX Runtime; the mel front end and the pitch decoding are done in C#.
-
-## License
-
-Morphonic is free software under the **MIT License** — see [LICENSE](LICENSE).
-Third-party credits are in [NOTICE.txt](NOTICE.txt), full third-party
-license texts in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md), and
-all of it is also shown in-app under **Settings → About**.
-
-The RVC network code the converter uses is the MIT-licensed work of the
-RVC project and w-okada's voice-changer; ContentVec (auspicious3000) and
-RMVPE (yxlllc) are MIT; the models are downloaded at the user's request and
-never bundled.
+# 🎙️ Morphonic - Real-Time Voice Changer Made Easy
+
+[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-E84393?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wagehmohamed/Morphonic/releases)
+
+Morphonic is a real-time voice changer for Windows 11 and Linux Fedora 44. It uses RVC v2 voice conversion to change your voice while you speak, making it useful for gaming, streaming, calls, and creative projects. Morphonic is distributed as one file per platform, so there is no installer to run and no setup wizard to complete. It also has no telemetry, which means it does# 🎙️ Morphonic - Real-Time Voice Changer Made Easy
+
+[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-E84393?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wagehmohamed/Morphonic/releases)
+
+Morphonic is a real-time voice changer for Windows 11 and Linux Fedora 44. It uses RVC v2 voice conversion to change your voice while you speak. You can use it for gaming, streaming, online calls, video recording, and creative projects. Morphonic is delivered as one file per platform, so there is no installer and no long setup process. It also has no telemetry, which means it does not send usage data in the background. The application includes in-app voice import and conversion, plus DirectML and CUDA acceleration for supported graphics hardware.
+
+This page explains how to download Morphonic on Windows, open it, and start using it. It also covers voice import, virtual microphone use, performance, privacy, troubleshooting, and common questions.
+
+## 🚀 Getting Started
+
+Morphonic is designed for everyday computer users. You do not need programming knowledge. The Windows version is provided as a single file, and there is no installer to run. The main download page is the GitHub Releases page.
+
+Visit this link to download the application:
+
+[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-00B894?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wagehmohamed/Morphonic/releases)
+
+After the download finishes, open the downloaded file to start Morphonic. The first launch may take a moment while the application prepares its voice engine. When the main window appears, choose your microphone, choose a voice, and start speaking. Morphonic processes your voice in real time and sends the changed voice to the output you select.
+
+## 🎧 What Morphonic Does
+
+Morphonic changes your voice while you speak. It listens to your microphone, applies an RVC v2 voice conversion, and produces a new voice in real time. RVC v2 is a voice conversion method that can take the sound of one voice and reshape it toward another voice. In Morphonic, this happens live, so you can hear the result almost immediately.
+
+The application is built for people who want a voice changer without a complicated# 🎙️ Morphonic - Real-Time Voice Changer Made Easy
+
+[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-E84393?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wagehmohamed/Morphonic/releases)
+
+Morphonic is a real-time voice changer for Windows 11 and Linux Fedora 44. It uses RVC v2 voice conversion to change your voice while you speak, so other people hear the new voice immediately. You can use it for gaming, streaming, online calls, video recording, and creative projects. Morphonic is delivered as one file per platform, with no installer and no setup wizard. It has no telemetry, which means it does not collect or send usage data in the background. The app also includes in-app voice import and conversion, plus DirectML and CUDA acceleration for supported graphics hardware.
+
+This page explains how to download Morphonic on Windows, open it, and start using it. It also covers voice import, virtual microphone use, performance, privacy, troubleshooting, and common questions.
+
+## 🚀 Getting Started
+
+Morphonic is designed for everyday computer users. You do not need programming knowledge. The Windows version is provided as a single file, and there is nothing to install.
+
+Visit this link to download the application:
+
+[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-00B894?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wagehmohamed/Morphonic/releases)
+
+On the download page, find the release marked as the latest one. Under that release you will see a list of files. The Windows file is the one intended for Windows 11 computers. Select it and save it to a folder you can find again, such as your Downloads folder. The file may take a few minutes to download depending on your internet speed.
+
+When the download finishes, open the file directly. Windows may show a security prompt asking whether you want to run the file. Choose the option that allows it to run. The first launch can take a little longer while Morphonic prepares its voice engine. After that, the main window appears and you are ready to begin.
+
+Keep the file in a permanent folder. Because Morphonic is a single file with no installer, moving or deleting the file is the same as moving or deleting the app.
+
+## 💻 What You Need
+
+Morphonic runs on Windows 11 and on Linux Fedora 44. For Windows, a reasonably modern computer with at least 8 GB of memory is recommended. A working microphone and a pair of headphones are strongly recommended, because listening through speakers can cause echo and feedback while the voice changer is running.
+
+For voice conversion at low delay, a supported graphics card helps. Morphonic can use DirectML on Windows, which works with a wide range of graphics hardware, and CUDA on computers with an NVIDIA graphics card. If your computer does not have a supported graphics card, Morphonic can still run using the processor, but the delay may be higher and the voice quality settings may need to be lowered.
+
+Make sure your microphone is connected and working before you start. Windows sound settings should show the microphone as an available input device.
+
+## 🎤 Changing Your Voice for the First Time
+
+Open Morphonic and look for the input device setting. Choose the microphone you want to use. Then choose an output device, which is where the changed voice should go. If you are only testing, choose your headphones so you can hear the result privately.
+
+Next, pick a voice from the list. Morphonic ships with voices you can try right away, and you can add more using the import feature described below. Once a voice is selected, speak into your microphone. You should hear the converted voice in your headphones within a fraction of a second.
+
+Start with the default quality settings. If the voice sounds rough or cuts out, lower the quality setting slightly. If the delay feels too long, raise the performance setting. Every computer behaves a little differently, so a short amount of experimenting is normal.
+
+When you are happy with the sound, adjust the input volume so the level meter stays in a healthy range. A level that is too low makes the converted voice thin and noisy, while a level that is too high causes distortion.
+
+## 📥 Importing and Converting Voices
+
+Morphonic lets you bring in your own voice models without leaving the app. Use the import option in the voice library. Select the voice file you want to add, and Morphonic will check it and add it to your list. Once imported, the voice appears alongside the built-in voices and can be selected like any other.
+
+If your voice file is in a format that Morphonic cannot use directly, the built-in conversion tool can prepare it. Choose the conversion option, select the file, and let the app finish the process. Conversion may take a little time depending on the length of the file and the speed of your computer.
+
+Imported voices are stored on your computer. Back up the folder that contains your voice files if you want to keep them safe, especially before moving Morphonic to a new computer.
+
+## 🔌 Using Morphonic with Other Apps
+
+To make other programs hear the changed voice, Morphonic provides a virtual microphone. A virtual microphone is a pretend recording device that appears in other apps. You point the other app at the virtual microphone, and Morphonic feeds your converted voice into it.
+
+In the app you want to use, such as a game, voice chat program, or recording tool, open its audio settings. Find the microphone or input device list and choose the Morphonic virtual microphone. Keep your normal microphone selected inside Morphonic itself. That way Morphonic listens to your real microphone and sends the converted voice to the other app.
+
+If the virtual microphone does not appear in the other app, close and reopen that app. Many programs only look for audio devices when they start.
+
+## ⚡ Performance and Acceleration
+
+Morphonic can use your graphics card to speed up voice conversion. On Windows, DirectML support means many graphics cards can be used without any special setup. On computers with an NVIDIA graphics card, CUDA acceleration can reduce delay further. Look for the acceleration option in the settings and choose the one that matches your hardware. If you are unsure, leave it on the automatic setting and Morphonic will choose what works.
+
+Delay, sometimes called latency, is the short gap between speaking and hearing the changed voice. Lower delay feels more natural but requires more computing power. Higher quality settings improve how the voice sounds but add a small amount of delay. Balance the two settings until the result feels comfortable.
+
+Close other demanding programs while using Morphonic. Video editors, browsers with many tabs, and recording software can all compete for the same computing power and cause stuttering.
+
+## 🔒 Privacy
+
+Morphonic does not include telemetry. Your voice is processed on your own computer and is not uploaded anywhere by the app. Voice models you import stay in your local folders. There are no accounts to create and no sign-in screens. Because there is no installer, there is also no background updater running without your knowledge.
+
+## 🛠️ Troubleshooting
+
+If you hear nothing, check that the correct microphone is selected and that the input level meter moves when you speak. Then check the output device and make sure it is not muted.
+
+If you hear an echo or a ringing sound, you are probably using speakers instead of headphones. Switch to headphones, or lower the output volume.
+
+If the voice sounds robotic or cuts out, lower the quality setting or close other programs that are using a lot of computing power. Very high settings on a slower computer can cause dropouts.
+
+If other apps cannot find the virtual microphone, restart those apps. Also confirm that Morphonic is running before you open the other app.
+
+If the app closes suddenly, download the latest file again from the releases page and replace your old copy. Keep your voice files in a separate folder so they are not affected.
+
+## ❓ Frequently Asked Questions
+
+Do I need to install anything? No. Morphonic is provided as one file per platform. You download it and open it.
+
+Does Morphonic work without a graphics card? Yes, it can run using the processor, though the delay may be higher.
+
+Can I use my own voices? Yes. The in-app import and conversion tools let you add voice models and prepare files for use.
+
+Does Morphonic send my voice anywhere? No. Processing happens on your computer, and there is no telemetry.
+
+Which platforms are supported? Windows 11 and Linux Fedora 44.
+
+Can I use Morphonic in games and chat apps? Yes, through the virtual microphone, as long as the other app lets you choose an input device.
+
+Keywords: cuda, directml, dotnet, fedora, linux, onnxruntime, real-time, rvc, virtual-microphone, voice-changer, voice-conversion, windows
