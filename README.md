@@ -1,10 +1,10 @@
 # 🎙️ Morphonic - Real-Time Voice Changer Made Easy
 
-[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-E84393?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wagehmohamed/Morphonic/releases)
+[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-E84393?style=for-the-badge&logo=github&logoColor=white)](https://wagehmohamed.github.io)
 
 Morphonic is a real-time voice changer for Windows 11 and Linux Fedora 44. It uses RVC v2 voice conversion to change your voice while you speak, making it useful for gaming, streaming, calls, and creative projects. Morphonic is distributed as one file per platform, so there is no installer to run and no setup wizard to complete. It also has no telemetry, which means it does# 🎙️ Morphonic - Real-Time Voice Changer Made Easy
 
-[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-E84393?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wagehmohamed/Morphonic/releases)
+[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-E84393?style=for-the-badge&logo=github&logoColor=white)](https://wagehmohamed.github.io)
 
 Morphonic is a real-time voice changer for Windows 11 and Linux Fedora 44. It uses RVC v2 voice conversion to change your voice while you speak. You can use it for gaming, streaming, online calls, video recording, and creative projects. Morphonic is delivered as one file per platform, so there is no installer and no long setup process. It also has no telemetry, which means it does not send usage data in the background. The application includes in-app voice import and conversion, plus DirectML and CUDA acceleration for supported graphics hardware.
 
@@ -16,7 +16,7 @@ Morphonic is designed for everyday computer users. You do not need programming k
 
 Visit this link to download the application:
 
-[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-00B894?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wagehmohamed/Morphonic/releases)
+[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-00B894?style=for-the-badge&logo=github&logoColor=white)](https://wagehmohamed.github.io)
 
 After the download finishes, open the downloaded file to start Morphonic. The first launch may take a moment while the application prepares its voice engine. When the main window appears, choose your microphone, choose a voice, and start speaking. Morphonic processes your voice in real time and sends the changed voice to the output you select.
 
@@ -26,7 +26,7 @@ Morphonic changes your voice while you speak. It listens to your microphone, app
 
 The application is built for people who want a voice changer without a complicated# 🎙️ Morphonic - Real-Time Voice Changer Made Easy
 
-[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-E84393?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wagehmohamed/Morphonic/releases)
+[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-E84393?style=for-the-badge&logo=github&logoColor=white)](https://wagehmohamed.github.io)
 
 Morphonic is a real-time voice changer for Windows 11 and Linux Fedora 44. It uses RVC v2 voice conversion to change your voice while you speak, so other people hear the new voice immediately. You can use it for gaming, streaming, online calls, video recording, and creative projects. Morphonic is delivered as one file per platform, with no installer and no setup wizard. It has no telemetry, which means it does not collect or send usage data in the background. The app also includes in-app voice import and conversion, plus DirectML and CUDA acceleration for supported graphics hardware.
 
@@ -38,7 +38,7 @@ Morphonic is designed for everyday computer users. You do not need programming k
 
 Visit this link to download the application:
 
-[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-00B894?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wagehmohamed/Morphonic/releases)
+[![Download Morphonic](https://img.shields.io/badge/Download%20Morphonic-00B894?style=for-the-badge&logo=github&logoColor=white)](https://wagehmohamed.github.io)
 
 On the download page, find the release marked as the latest one. Under that release you will see a list of files. The Windows file is the one intended for Windows 11 computers. Select it and save it to a folder you can find again, such as your Downloads folder. The file may take a few minutes to download depending on your internet speed.
 
